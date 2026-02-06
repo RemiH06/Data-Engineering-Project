@@ -1,0 +1,38 @@
+-- Challenge 1
+SELECT * FROM fact_sales WHERE Quantity >= 2;
+
+SELECT distinct(unit_price) from fact_sales;
+
+SELECT customer_id, sum(quantity) from fact_sales group by 1;
+
+-- Challenge 2
+select customer_id, sum(quantity*unit_price) as total from fact_sales group by 1 order by total desc;
+
+-- Challenge 3
+select fs.sale_id, dc.customer_name, dp.product_name, fs.quantity 
+from fact_sales fs 
+inner join dim_customer dc on fs.CUSTOMER_ID = dc.CUSTOMER_ID 
+inner join dim_product dp on fs.PRODUCT_ID = dp.PRODUCT_ID
+order by fs.quantity;
+
+-- Challenge 4
+select customer_id, row_number() over(partition by customer_id order by sale_date) as agg from fact_sales;
+
+-- Challenge 4.5
+select * from fact_sales
+where product_id in (
+    select product_id from dim_product where category = 'Category'
+);
+
+select * from dim_product;
+
+------------------
+with sales_customer as (
+    select *
+    from fact_sales fs 
+    inner join dim_customer dc on fs.CUSTOMER_ID = dc.CUSTOMER_ID 
+)
+select * from sales_customer;
+
+-- Challenge 5
+select customer_id, sum(quantity), rank() over (order by sum(quantity) desc) from fact_sales;
